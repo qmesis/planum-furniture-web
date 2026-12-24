@@ -4,25 +4,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Planum furniture</title>
-    <script type="module" crossorigin src="./assets/index-BnsTefzo.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-BYTJ3s3H.css">
+    <link rel="icon" href="data:," />
+    <script type="module" crossorigin src="./assets/index-DJtmPE6x.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/three-Qxo9j9z0.js">
+    <link rel="stylesheet" crossorigin href="./assets/index-D768kV_k.css">
   </head>
   <body>
     <aside>
-      <h1>Planum furniture</h1>
-      <nav id="pieces" aria-label="Pieces"></nav>
+      <header>
+        <h1 data-word="title"></h1>
+        <button id="language" type="button"></button>
+      </header>
+      <input id="find" type="search" autocomplete="off" />
+      <nav id="pieces"></nav>
     </aside>
     <main>
       <section class="views">
         <figure>
-          <svg id="plan" role="img" aria-label="Plan"></svg>
-          <figcaption>Plan</figcaption>
-          <label class="switch"><input id="locked" type="checkbox" /> Locked</label>
+          <svg id="plan" role="img"></svg>
+          <figcaption data-word="plan"></figcaption>
+          <p id="wrong" role="status" hidden></p>
+          <label class="switch"
+            ><input id="locked" type="checkbox" /> <span data-word="locked"></span
+          ></label>
+          <div class="tools">
+            <button id="save-plan" type="button" data-word="savePlan"></button>
+          </div>
         </figure>
         <figure>
-          <canvas id="model" aria-label="3D view, drag to turn"></canvas>
-          <figcaption>3D</figcaption>
-          <label class="switch"><input id="soft" type="checkbox" /> Soft shadows</label>
+          <canvas id="model"></canvas>
+          <figcaption data-word="model"></figcaption>
+          <label class="switch"
+            ><input id="soft" type="checkbox" /> <span data-word="soft"></span
+          ></label>
+          <div class="tools">
+            <button id="save-picture" type="button" data-word="savePicture"></button>
+            <button id="save-model" type="button" data-word="saveModel"></button>
+          </div>
         </figure>
       </section>
       <form id="controls"></form>
