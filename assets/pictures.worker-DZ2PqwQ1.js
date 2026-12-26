@@ -4411,21 +4411,33 @@ vec3 roomSeen(vec3 from, vec3 way, float floorAt, float spread) {
     - max(near.x, max(near.y, near.z));
   float shade = 1.0 - 0.3 * exp(-max(0.0, corners) / 0.3);
   if (to.y <= far + 1e-4) {
-    if (way.y > 0.0) return roomWall * 1.08 * shade;
+    // Beams run over it to the windows.
+    float beam = within(abs(fract(at.x / 1.1) - 0.5) * 1.1, -1.0, 0.09, soft);
+    if (way.y > 0.0) return roomWall * mix(1.08, 0.8, beam) * shade;
     // The sun falls through the windows on the floor, from where the lights of the scene have it.
     float up = (HIGH.z - at.z) * 1.35;
     vec2 lit = at.xz - vec2(-0.85, 2.7);
-    vec3 ground = roomFloor * shade + roomHalo * 0.12 * roomShade * exp(-dot(lit, lit) / 0.9);
+    float rug = within(at.x, -1.3, 1.3, soft) * within(at.z, 0.7, 2.5, soft);
+    vec3 ground = mix(roomFloor * shade, roomWall * 0.98, 0.7 * rug) + roomHalo * 0.12 * roomShade * exp(-dot(lit, lit) / 0.9);
     float sun = windowAt(vec2(at.x - 0.5 * up, up), soft + 0.03) * (1.0 - roomHalo);
     return mix(ground, roomSunny, sun);
   }
   vec3 wall = roomWall * shade * (0.86 + 0.07 * at.y);
   wall = mix(wall, roomWall * 1.12, within(at.y, -1.0, 0.1, soft));
-  if (to.z > far + 1e-4 || way.z < 0.0) return wall;
-  // A picture hangs between the windows, and a lamp stands beside one.
-  float frame = within(at.x, 0.15, 1.0, soft) * within(at.y, 1.2, 1.9, soft);
+  if (to.x <= far + 1e-4) {
+    // A doorway at each side, to a room where it is darker by day, and light in the evening.
+    vec3 other = mix(roomWall * 0.62, roomShade * 0.24, roomHalo);
+    other *= (0.7 + 0.15 * at.y) * (0.8 + 0.4 * smoothstep(1.2, 2.2, at.z));
+    wall = mix(wall, roomWall * 1.2, within(at.z, 1.12, 2.28, soft) * within(at.y, -1.0, 2.16, soft));
+    return mix(wall, other, within(at.z, 1.2, 2.2, soft) * within(at.y, -1.0, 2.08, soft));
+  }
+  if (way.z < 0.0) return wall;
+  // Between the windows hangs a picture over a low sideboard with two doors, beside a lamp.
+  float frame = within(at.x, -0.35, 0.6, soft) * within(at.y, 1.02, 1.72, soft);
   wall = mix(wall, roomWall * 0.55, frame);
-  wall = mix(wall, roomWall * 1.1, within(at.x, 0.22, 0.93, soft) * within(at.y, 1.27, 1.83, soft));
+  wall = mix(wall, roomWall * 1.1, within(at.x, -0.28, 0.53, soft) * within(at.y, 1.09, 1.65, soft));
+  float door = 1.0 - 0.3 * within(at.x, 0.115, 0.135, soft * 0.5);
+  wall = mix(wall, roomWall * 0.62 * door, within(at.x, -0.5, 0.75, soft) * within(at.y, 0.1, 0.62, soft));
   vec2 lamp = at.xy - vec2(-0.85, 1.5);
   wall += roomHalo * 0.35 * roomShade * exp(-dot(lamp, lamp) / 0.35);
   // At dusk the sky is lightest low down.
